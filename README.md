@@ -4,6 +4,8 @@ A small, explainable implementation of the Messy Lead Intake & Triage Pipeline a
 
 **Application:** https://lead-triage-kushagra.archedfjord64.chatgpt.site
 
+**Public repository:** https://github.com/kushtiwari22/lead-triage
+
 **Public ingestion API:** `POST https://lead-triage-kushagra.archedfjord64.chatgpt.site/api/ingest`
 
 No login is required. This is a shared evaluation workspace; use sample data.

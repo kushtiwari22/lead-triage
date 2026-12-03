@@ -7,7 +7,7 @@ export async function dnsQuery(domain, type) {
   for (const base of ['https://cloudflare-dns.com/dns-query', 'https://dns.google/resolve']) {
     try {
       const response = await fetch(base + '?name=' + encodeURIComponent(domain) + '&type=' + type, {
-        headers: { Accept: 'application/dns-json' }, signal: AbortSignal.timeout(2000), redirect: 'error',
+        headers: { Accept: 'application/dns-json' }, signal: AbortSignal.timeout(2000), redirect: 'manual',
       });
       if (!response.ok) throw new Error('DNS lookup HTTP ' + response.status);
       const json = await response.json();
