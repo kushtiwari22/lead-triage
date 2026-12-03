@@ -2,7 +2,7 @@ import html from '../web/index.html';
 import css from '../web/style.css';
 import client from '../web/app.js';
 import samples from '../examples/leads.csv';
-import { HttpError, STATUSES } from './validation.js';
+import { HttpError, STATUSES, validateInput } from './validation.js';
 import { checkRate, getLead, getSetting, setSetting, decodeLead } from './store.js';
 import { ingest, reviewLead, retryExtraction, deliverWebhook } from './pipeline.js';
 import { safeURL } from './enrichment.js';
@@ -20,7 +20,10 @@ async function readJSON(request, limit = 550000) {
     if (count > limit) { await reader.cancel(); throw new HttpError(413, 'Request body is too large.'); }
     text += decoder.decode(value, {stream: true});
   }
-  try { return JSON.parse(text + decoder.decode()); } catch { throw new HttpError(400, 'Malformed JSON body.'); }
+  let parsed;
+  try { parsed = JSON.parse(text + decoder.decode()); } catch { throw new HttpError(400, 'Malformed JSON body.'); }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new HttpError(400, 'Expected a JSON object.');
+  return parsed;
 }
 function filterParams(url) {
   const status = url.searchParams.get('status') || '';
@@ -44,10 +47,12 @@ async function route(request, env) {
   if (method === 'POST') {
     const origin = request.headers.get('origin');
     if (origin && origin !== url.origin) throw new HttpError(403, 'Cross-origin writes are not allowed. Server-to-server webhooks do not need an Origin header.');
-    await checkRate(env.DB, request);
+    if (path !== '/api/ingest') await checkRate(env.DB, request);
   }
   if (method === 'POST' && path === '/api/ingest') {
-    const lead = await ingest(env, await readJSON(request, 60000));
+    const body = validateInput(await readJSON(request, 60000));
+    await checkRate(env.DB, request);
+    const lead = await ingest(env, body);
     return json(lead, lead.status === 'PROCESSING' ? 202 : lead.duplicate ? 200 : 201);
   }
   if (method === 'GET' && (path === '/api/leads' || path === '/api/export')) {

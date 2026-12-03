@@ -5,9 +5,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
-    "test": "node --test tests/*.test.js",
+    "test": "node scripts/verify.mjs",
     "db:generate": "drizzle-kit generate",
-    "validate": "node scripts/validate-artifact.mjs"
+    "validate": "node scripts/validate-artifact.mjs",
+    "check:live": "node scripts/check-live.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

@@ -32,7 +32,7 @@ export async function extractLead(env, leadId, raw) {
       const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST', signal: AbortSignal.timeout(12000),
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.GROQ_API_KEY },
-        body: JSON.stringify({ model, temperature: 0, max_completion_tokens: 1500,
+        body: JSON.stringify({ model, temperature: 0, reasoning_effort: 'low', max_completion_tokens: 2500,
           response_format: { type: 'json_schema', json_schema: { name: 'lead', strict: true, schema: EXTRACTION_SCHEMA } },
           messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: JSON.stringify({ raw_text: raw }) }] }),
       });

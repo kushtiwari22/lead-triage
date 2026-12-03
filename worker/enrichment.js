@@ -3,13 +3,19 @@ const FREE = new Set(['gmail.com','googlemail.com','yahoo.com','yahoo.co.in','ym
 export const emptyEnrichment = () => ({ domain_valid: false, is_free_email: false, website_live: false, website_status_code: null, website_title: null, enrichment_errors: [] });
 
 export async function dnsQuery(domain, type) {
-  const response = await fetch('https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(domain) + '&type=' + type, {
-    headers: { Accept: 'application/dns-json' }, signal: AbortSignal.timeout(4000), redirect: 'error',
-  });
-  if (!response.ok) throw new Error('DNS lookup HTTP ' + response.status);
-  const json = await response.json();
-  if (![0, 3].includes(json.Status)) throw new Error('DNS resolver status ' + json.Status);
-  return (json.Answer || []).filter(x => x.type === ({A: 1, AAAA: 28, MX: 15}[type]));
+  let lastError;
+  for (const base of ['https://cloudflare-dns.com/dns-query', 'https://dns.google/resolve']) {
+    try {
+      const response = await fetch(base + '?name=' + encodeURIComponent(domain) + '&type=' + type, {
+        headers: { Accept: 'application/dns-json' }, signal: AbortSignal.timeout(2000), redirect: 'error',
+      });
+      if (!response.ok) throw new Error('DNS lookup HTTP ' + response.status);
+      const json = await response.json();
+      if (![0, 3].includes(json.Status)) throw new Error('DNS resolver status ' + json.Status);
+      return (json.Answer || []).filter(x => x.type === ({A: 1, AAAA: 28, MX: 15}[type]));
+    } catch (error) { lastError = error; }
+  }
+  throw new Error('Both live DNS resolvers failed: ' + lastError.message);
 }
 export function isPublicIP(ip) {
   if (ip.includes(':')) {
