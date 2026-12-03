@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn messy inbound messages into verified, actionable leads. Intake, review, and deliver in one simple workspace.">
+  <title>LeadDesk | Intake & Triage</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/" aria-label="LeadDesk home"><span class="brand-icon">L</span>LeadDesk<span class="workspace">Intake workspace</span></a><div class="top-actions"><span id="connection" class="connection">Connecting</span><button class="button quiet" id="settings-open">Webhook settings</button></div></header>
+  <main>
+    <div class="page-heading"><div><p class="eyebrow">YOUR INBOUND, IN ORDER</p><h1>Lead intake & triage</h1><p class="muted">From a messy message to your next conversation.</p></div><div class="heading-actions"><button class="button" id="refresh">Refresh</button><a class="button primary" id="export" href="/api/export">Export CSV</a></div></div>
+    <div id="service-banner" class="notice hidden" role="status"></div>
+    <section class="stats" aria-label="Pipeline overview">
+      <button class="stat" data-filter=""><span>Total leads</span><strong id="stat-total">0</strong><small>Across all sources</small></button>
+      <button class="stat" data-filter="AUTO_QUALIFIED"><span><i class="dot green"></i>Auto-qualified</span><strong id="stat-qualified">0</strong><small>Ready for a conversation</small></button>
+      <button class="stat" data-filter="NEEDS_REVIEW"><span><i class="dot amber"></i>Needs review</span><strong id="stat-review">0</strong><small>A human decision helps</small></button>
+      <button class="stat" data-filter="APPROVED"><span><i class="dot blue"></i>Approved</span><strong id="stat-approved">0</strong><small>Reviewed by your team</small></button>
+    </section>
+    <div class="workspace-grid">
+      <section class="panel inbox"><div class="panel-heading"><div><h2>Your pipeline</h2><p class="muted small">Open any lead to see its full story.</p></div><span class="label" id="lead-count">0 leads</span></div>
+        <div class="filters" role="group" aria-label="Filter leads"><button class="filter active" data-filter="">All</button><button class="filter" data-filter="AUTO_QUALIFIED">Auto-qualified</button><button class="filter" data-filter="NEEDS_REVIEW">Needs review</button><button class="filter" data-filter="APPROVED">Approved</button><button class="filter" data-filter="REJECTED">Rejected</button></div>
+        <div class="search-wrap"><label for="search" class="sr-only">Search leads</label><input id="search" type="search" placeholder="Search a name, company, or message..."></div>
+        <div class="table-wrap"><table><thead><tr><th>Contact & company</th><th>Status</th><th>Intent</th><th>Received</th></tr></thead><tbody id="lead-list"></tbody></table></div>
+        <div id="empty" class="empty"><div class="empty-icon">+</div><h3>A clear pipeline starts here</h3><p>Paste an inquiry, try a sample, or upload a CSV.<br>We’ll organize the details and suggest the next step.</p></div>
+        <div class="pagination"><span id="page-label" class="muted small"></span><div><button class="button small-button" id="previous">Previous</button><button class="button small-button" id="next">Next</button></div></div>
+      </section>
+      <aside class="intake-column">
+        <section class="panel intake"><div class="panel-heading"><div><p class="eyebrow">ADD TO YOUR PIPELINE</p><h2>A new conversation</h2></div><span class="plus-icon">+</span></div>
+          <div class="intake-tabs" role="group" aria-label="Intake method"><button class="active" id="tab-single">Single lead</button><button id="tab-bulk">Bulk CSV</button><button id="tab-api">Webhook API</button></div>
+          <form id="intake-form"><label for="source">Source</label><select id="source"><option value="email">Email</option><option value="form">Contact form</option><option value="dm">Direct message</option><option value="transcript">Transcript</option></select><label for="raw-text">The original message</label><textarea id="raw-text" rows="8" maxlength="12000" required placeholder="Paste the email, form response, or conversation here. Messy is fine."></textarea><div class="sample-row"><span>Try a sample</span><button type="button" data-sample="0">Business</button><button type="button" data-sample="1">Incomplete</button><button type="button" data-sample="2">Spam</button></div><button class="button primary full" id="submit-lead" type="submit">Process lead</button><p class="muted small form-note">Extract details. Verify identity. Find the right next step.</p></form>
+          <div id="bulk-view" class="hidden"><p class="muted small">Upload up to 100 leads. Required columns: <code>source</code> and <code>raw_text</code>. Optional: <code>external_id</code>.</p><label class="upload-zone" for="csv-file"><strong>Choose a CSV file</strong><span>Up to 500 KB</span><input id="csv-file" type="file" accept=".csv,text/csv"></label><p><a href="/examples.csv">Download a sample CSV</a></p><label for="batch-history">Recent uploads</label><select id="batch-history"><option value="">Choose an upload</option></select><div id="batch-status"></div><button id="batch-resume" class="button primary full hidden">Resume processing</button><button id="batch-pause" class="button full hidden">Pause after this row</button><p class="muted small">Rows run one at a time to respect API limits. Keep this tab open; paused uploads can be resumed.</p></div>
+          <div id="api-view" class="hidden"><p class="muted small">Send leads directly from another system. No login or token required.</p><label for="api-url">Public endpoint</label><input id="api-url" readonly><button class="button full" id="copy-api">Copy endpoint</button><pre class="code-sample">{
+  "source": "email",
+  "raw_text": "Hi, we need invoice automation. Contact sam@company.com"
+}</pre><p class="muted small">POST JSON with <code>Content-Type: application/json</code>. The response contains extracted fields, verification results, and the routing reason.</p></div>
+        </section>
+        <section class="workflow-note"><span class="mini-icon">✓</span><div><h3>Clear rules. Visible decisions.</h3><p>AI reads the message. Live checks verify the business. Simple rules decide the route. You make the final call when needed.</p></div></section>
+      </aside>
+    </div>
+    <footer>LeadDesk <span>Intake · Verify · Review · Deliver</span><span>Open evaluation workspace · Use sample data</span></footer>
+  </main>
+  <dialog id="settings-dialog"><div class="dialog-heading"><div><p class="eyebrow">DELIVER YOUR QUALIFIED LEADS</p><h2>Outbound webhook</h2></div><button class="icon-button close-dialog" aria-label="Close settings">×</button></div><form id="settings-form"><p class="muted">Auto-qualified and approved leads are sent here as JSON. Slack and Discord receive a text envelope.</p><label for="webhook-url">Destination URL</label><input id="webhook-url" type="url" maxlength="2000" placeholder="https://webhook.site/your-id"><p class="muted small">Use a public HTTP or HTTPS URL. This destination is shared by everyone in this open evaluation workspace. Leave blank to disable delivery.</p><div class="dialog-actions"><button type="button" class="button close-dialog">Cancel</button><button class="button primary" type="submit">Save destination</button></div></form></dialog>
+  <dialog id="lead-dialog" class="lead-dialog"><div class="dialog-heading"><div><p class="eyebrow">LEAD DETAILS & AUDIT TRACE</p><h2 id="detail-title">Lead details</h2></div><button class="icon-button close-dialog" aria-label="Close lead details">×</button></div><div id="lead-detail"></div></dialog>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body></html>
